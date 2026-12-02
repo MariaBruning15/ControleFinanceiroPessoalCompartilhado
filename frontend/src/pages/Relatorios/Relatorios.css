@@ -1,3 +1,4 @@
+
 .relatorio-barra {
   height: 8px;
   border-radius: 4px;
@@ -10,7 +11,22 @@
   border-radius: 4px;
 }
 
-/* Impressão / salvar como PDF: só o relatório, em preto no branco */
+/* Card da análise do Gemini */
+.card-analise-ia {
+  background: linear-gradient(135deg, #232943, #292f50);
+  border: 1px solid rgba(13, 202, 240, 0.3) !important;
+  border-radius: 12px;
+}
+
+.analise-ia-texto {
+  white-space: pre-wrap;
+  line-height: 1.8;
+  font-size: 0.95rem;
+  color: #e4e8f5;
+  overflow-wrap: anywhere;
+}
+
+/* Impressão / salvar como PDF */
 @media print {
   .no-print {
     display: none !important;
@@ -44,5 +60,14 @@
 
   .relatorio-pagina tr {
     break-inside: avoid;
+  }
+
+  .card-analise-ia {
+    background: #fff !important;
+    border: 1px solid #ccc !important;
+  }
+
+  .analise-ia-texto {
+    color: #000 !important;
   }
 }
