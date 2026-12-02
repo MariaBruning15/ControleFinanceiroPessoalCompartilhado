@@ -30,14 +30,28 @@ html, body, #root {
 }
 
 .btn-primary {
-  --bs-btn-bg: var(--tertiary-color)!important;
-  --bs-btn-border-color: transparent!important;
-  --bs-btn-hover-bg: #324179!important;
-  --bs-btn-hover-border-color: #2c3a6b!important;
-  --bs-btn-active-bg: #2c3a6b!important;
-  --bs-btn-active-border-color: #26315e!important;
-  --bs-btn-disabled-bg: var(--tertiary-color)!important;
-  --bs-btn-disabled-border-color: transparent!important;
-  --bs-btn-focus-shadow-rgb: 59, 77, 142!important;
+  /* Fundo translúcido padrão (vidro fosco) */
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(0.75rem) !important;
+  -webkit-backdrop-filter: blur(0.75rem) !important;
+  color: #ffffff !important;
+  border: 0.06rem solid rgba(255, 255, 255, 0.25) !important;
+  border-radius: 0.75rem !important;
+  
+  box-shadow: 
+    0 4px 16px rgba(0, 0, 0, 0.1), 
+    inset 0 0.06rem 0.06rem rgba(255, 255, 255, 0.4) !important;
+
+  transition: all 0.3s ease !important;
 }
 
+.btn-primary:hover, 
+.btn-primary:focus {
+  /* Fundo fica um pouco mais claro ao passar o mouse */
+  background-color: rgba(255, 255, 255, 0.18) !important;
+  border-color: rgba(255, 255, 255, 0.4) !important;
+  color: #ffffff !important;
+  box-shadow: 
+    0 6px 20px rgba(0, 0, 0, 0.15), 
+    inset 0 0.06rem 0.06rem rgba(255, 255, 255, 0.6) !important;
+}

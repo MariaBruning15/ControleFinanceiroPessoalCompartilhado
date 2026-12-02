@@ -1,15 +1,17 @@
 
 package com.ifpr.backend.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
+
 import com.ifpr.backend.dto.RelatorioMensalDTO;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
-import org.springframework.web.client.HttpStatusCodeException;
 
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -24,43 +26,68 @@ public class GeminiService {
     private String model;
 
     public GeminiService() {
-    this.restClient = RestClient.builder()
-            .baseUrl("https://generativelanguage.googleapis.com")
-            .build();
-}
+        this.restClient = RestClient.builder()
+                .baseUrl("https://generativelanguage.googleapis.com")
+                .build();
+    }
 
-    
     public String analisarRelatorio(RelatorioMensalDTO relatorio) {
 
+        // Verifica se a chave da API foi configurada.
         if (apiKey == null || apiKey.isBlank()) {
             throw new IllegalStateException(
                     "A chave da API Gemini não foi configurada."
             );
         }
 
+        if (relatorio == null) {
+            throw new IllegalArgumentException(
+                    "O relatório financeiro não pode ser nulo."
+            );
+        }
+
+        // Monta os dados financeiros que serão enviados à IA.
         StringBuilder dados = new StringBuilder();
 
-        dados.append("Relatório financeiro mensal\n");
-        dados.append("Carteira: ").append(relatorio.carteiraNome()).append("\n");
-        dados.append("Mês: ").append(relatorio.mes()).append("\n");
+        dados.append("RELATÓRIO FINANCEIRO MENSAL\n");
+        dados.append("Carteira: ")
+                .append(relatorio.carteiraNome()).append("\n");
+
+        dados.append("Mês: ")
+                .append(relatorio.mes()).append("\n");
 
         dados.append("\nRESUMO FINANCEIRO:\n");
-        dados.append("Saldo inicial: ").append(relatorio.saldoInicial()).append("\n");
-        dados.append("Total de receitas: ").append(relatorio.totalReceitas()).append("\n");
-        dados.append("Total de despesas: ").append(relatorio.totalDespesas()).append("\n");
-        dados.append("Resultado do mês: ").append(relatorio.resultadoMes()).append("\n");
-        dados.append("Saldo final: ").append(relatorio.saldoFinal()).append("\n");
+
+        dados.append("Saldo inicial: R$ ")
+                .append(relatorio.saldoInicial()).append("\n");
+
+        dados.append("Total de receitas: R$ ")
+                .append(relatorio.totalReceitas()).append("\n");
+
+        dados.append("Total de despesas: R$ ")
+                .append(relatorio.totalDespesas()).append("\n");
+
+        dados.append("Resultado do mês: R$ ")
+                .append(relatorio.resultadoMes()).append("\n");
+
+        dados.append("Saldo final: R$ ")
+                .append(relatorio.saldoFinal()).append("\n");
 
         dados.append("\nCOMPARAÇÃO COM O MÊS ANTERIOR:\n");
-        dados.append("Receitas anteriores: ")
+
+        dados.append("Receitas anteriores: R$ ")
                 .append(relatorio.receitasMesAnterior()).append("\n");
-        dados.append("Despesas anteriores: ")
+
+        dados.append("Despesas anteriores: R$ ")
                 .append(relatorio.despesasMesAnterior()).append("\n");
 
         dados.append("\nGASTOS POR CATEGORIA:\n");
 
-        if (relatorio.porCategoria() != null) {
+        if (relatorio.porCategoria() != null
+                && !relatorio.porCategoria().isEmpty()) {
+
             relatorio.porCategoria().forEach(categoria -> {
+
                 dados.append("- ")
                         .append(categoria.categoria())
                         .append(" (")
@@ -71,12 +98,18 @@ public class GeminiService {
                         .append(categoria.percentual())
                         .append("%\n");
             });
+
+        } else {
+            dados.append("Não existem dados de categorias.\n");
         }
 
         dados.append("\nMAIORES DESPESAS:\n");
 
-        if (relatorio.maioresDespesas() != null) {
+        if (relatorio.maioresDespesas() != null
+                && !relatorio.maioresDespesas().isEmpty()) {
+
             relatorio.maioresDespesas().forEach(despesa -> {
+
                 dados.append("- ")
                         .append(despesa.descricao())
                         .append(": R$ ")
@@ -85,13 +118,18 @@ public class GeminiService {
                         .append(despesa.categoria())
                         .append(")\n");
             });
+
+        } else {
+            dados.append("Não existem despesas registradas.\n");
         }
 
+        // Instruções para a inteligência artificial.
         String prompt = """
                 Você é um assistente financeiro integrado ao sistema Mercúrio.
 
-                Analise os dados financeiros fornecidos e produza um relatório
-                em português brasileiro, com linguagem simples e objetiva.
+                Analise os dados financeiros apresentados e produza uma
+                análise em português brasileiro, utilizando linguagem
+                simples, clara e objetiva.
 
                 Sua resposta deve conter:
 
@@ -99,76 +137,122 @@ public class GeminiService {
                 2. Análise das receitas e despesas.
                 3. Identificação das categorias que mais consomem dinheiro.
                 4. Comparação com o mês anterior.
-                5. Pontos positivos e pontos de atenção.
-                6. Sugestões práticas para melhorar a organização financeira.
+                5. Pontos positivos da situação financeira.
+                6. Pontos de atenção.
+                7. Sugestões práticas para melhorar a organização financeira.
 
-                Regras:
-                - Utilize somente os valores apresentados nos dados.
-                - Não invente transações ou valores.
+                REGRAS IMPORTANTES:
+
+                - Utilize somente os valores apresentados no relatório.
+                - Não invente transações, categorias ou valores.
                 - Não confunda receitas com despesas.
                 - Não apresente suposições como fatos.
                 - Se faltarem dados, informe essa limitação.
                 - Não recomende investimentos específicos.
+                - Não considere despesas como receitas.
                 - Formate a resposta com títulos e tópicos.
+                - Considere que o usuário pode não ter conhecimento
+                  avançado sobre educação financeira.
 
                 DADOS DO RELATÓRIO:
 
                 """ + dados;
 
-        try {
-            Map<String, Object> request = Map.of(
-                    "model", model,
-                    "input", prompt
-            );
+         try {
 
-            JsonNode response = restClient.post()
-                    .uri("/v1beta/interactions")
-                    .header("x-goog-api-key", apiKey)
-                    .body(request)
-                    .retrieve()
-                    .body(JsonNode.class);
+    Map<String, Object> request = Map.of(
+            "model", model,
+            "input", prompt
+    );
 
-            if (response == null) {
-                throw new IllegalStateException(
-                        "O Gemini retornou uma resposta vazia."
-                );
+    // Recebe a resposta como Map, sem converter para JsonNode.
+    Map<?, ?> response = restClient.post()
+            .uri("/v1beta/interactions")
+            .header("x-goog-api-key", apiKey)
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(request)
+            .retrieve()
+            .body(Map.class);
+
+    if (response == null) {
+        throw new IllegalStateException(
+                "O Gemini retornou uma resposta vazia."
+        );
+    }
+
+    StringBuilder resultado = new StringBuilder();
+
+    // Procura o texto dentro de steps.
+    Object stepsObject = response.get("steps");
+
+    if (stepsObject instanceof List<?> steps) {
+
+        for (Object stepObject : steps) {
+
+            if (!(stepObject instanceof Map<?, ?> step)) {
+                continue;
             }
 
-            // Procura o texto gerado na resposta da API.
-            for (JsonNode step : response.path("steps")) {
-                if ("model_output".equals(step.path("type").asText())) {
-                    for (JsonNode content : step.path("content")) {
-                        String texto = content.path("text").asText("");
+            if (!"model_output".equals(step.get("type"))) {
+                continue;
+            }
 
-                        if (!texto.isBlank()) {
-                            return texto;
-                        }
+            Object contentObject = step.get("content");
+
+            if (contentObject instanceof List<?> contents) {
+
+                for (Object contentObjectItem : contents) {
+
+                    if (!(contentObjectItem instanceof Map<?, ?> content)) {
+                        continue;
+                    }
+
+                    Object textoObject = content.get("text");
+
+                    if (textoObject instanceof String texto
+                            && !texto.isBlank()) {
+
+                        resultado.append(texto).append("\n");
                     }
                 }
             }
-
-            // Compatibilidade caso a resposta contenha output_text diretamente.
-            String outputText = response.path("output_text").asText("");
-
-            if (!outputText.isBlank()) {
-                return outputText;
-            }
-
-            throw new IllegalStateException(
-                    "Não foi possível encontrar o texto gerado pelo Gemini."
-            );
-
-        } catch (HttpStatusCodeException e) {
-            throw new IllegalStateException(
-                    "Erro na API Gemini. Código HTTP: " + e.getStatusCode(),
-                    e
-            );
-
-        } catch (RestClientException e) {
-            throw new IllegalStateException(
-                    "Não foi possível conectar à API Gemini.",
-                    e
-            );
         }
+    }
+
+    if (!resultado.isEmpty()) {
+        return resultado.toString().trim();
+    }
+
+    // Verifica também a resposta simplificada.
+    Object outputObject = response.get("output_text");
+
+    if (outputObject instanceof String outputText
+            && !outputText.isBlank()) {
+
+        return outputText;
+    }
+
+    throw new IllegalStateException(
+            "O Gemini respondeu, mas não foi possível encontrar o texto gerado."
+    );
+
+} catch (HttpStatusCodeException e) {
+
+    throw new IllegalStateException(
+            "Erro na API Gemini. Código HTTP: "
+                    + e.getStatusCode()
+                    + ". Detalhes: "
+                    + e.getResponseBodyAsString(),
+            e
+    );
+
+} catch (RestClientException e) {
+
+    throw new IllegalStateException(
+            "Não foi possível conectar à API Gemini: "
+                    + e.getMessage(),
+            e
+    );
+}
     }
 }

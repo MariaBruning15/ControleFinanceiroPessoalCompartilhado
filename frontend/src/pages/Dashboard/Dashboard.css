@@ -1,3 +1,5 @@
+@import '../../index.css';
+
 .dashboard-layout {
   display: flex;
   min-height: 100vh;

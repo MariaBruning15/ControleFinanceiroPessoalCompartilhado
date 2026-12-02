@@ -1,14 +1,6 @@
 import './Card.css';
 
-/**
- * Card reutilizável do sistema.
- *
- * Variantes (prop "variant"):
- *  - "auth" (padrão): cartão central das telas de login, cadastro e senha.
- *                     Usa "subtitle" e mostra a marca "Mercúrio" no topo.
- *  - "painel":        cartão das telas internas (Dashboard etc.).
- *                     "title" é opcional; "className" permite ajustar (ex.: h-100).
- */
+
 function CardComponent({ variant = 'auth', subtitle, title, className = '', children }) {
   if (variant === 'painel') {
     return (
