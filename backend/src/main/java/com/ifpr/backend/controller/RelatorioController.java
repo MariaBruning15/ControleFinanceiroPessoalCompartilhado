@@ -7,12 +7,12 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ifpr.backend.dto.RelatorioMensalDTO;
+import com.ifpr.backend.security.UsuarioAutenticado;
 import com.ifpr.backend.service.RelatorioService;
 
 @RestController
@@ -30,7 +30,7 @@ public class RelatorioController {
     public ResponseEntity<RelatorioMensalDTO> resumoMensal(
             @PathVariable("carteiraId") UUID carteiraId,
             @RequestParam(value = "mes", required = false) @DateTimeFormat(pattern = "yyyy-MM") YearMonth mes,
-            @RequestHeader("X-Usuario-Id") UUID usuarioId) {
+            @UsuarioAutenticado UUID usuarioId) {
 
         YearMonth alvo = mes != null ? mes : YearMonth.now();
         return ResponseEntity.ok(relatorioService.gerarResumoMensal(carteiraId, usuarioId, alvo));
