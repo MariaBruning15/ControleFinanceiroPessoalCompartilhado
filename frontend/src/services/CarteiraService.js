@@ -48,4 +48,6 @@ class CarteiraService extends BaseService {
   }
 }
 
-export default new CarteiraService();
+const carteiraService = new CarteiraService();
+
+export default carteiraService;

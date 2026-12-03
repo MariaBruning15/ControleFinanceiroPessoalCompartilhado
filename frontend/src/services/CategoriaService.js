@@ -19,4 +19,6 @@ class CategoriaService extends BaseService {
   }
 }
 
-export default new CategoriaService();
+const categoriaService = new CategoriaService();
+
+export default categoriaService;

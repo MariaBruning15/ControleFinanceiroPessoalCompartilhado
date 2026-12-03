@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import carteiraService from '../../services/CarteiraService';
 import CompartilharCarteiraModal, { rotuloPapel } from '../../components/CompartilharCarteiraModal/CompartilharCarteiraModal';
@@ -22,26 +22,8 @@ function Carteiras() {
   const [infoMembros, setInfoMembros] = useState({}); // id da carteira -> { total, meuPapel }
   const [carteiraCompartilhando, setCarteiraCompartilhando] = useState(null);
 
-  useEffect(() => {
-    carregarCarteiras();
-  }, []);
-
-  const carregarCarteiras = async () => {
-    try {
-      setCarregando(true);
-      const resp = await carteiraService.listar();
-      const lista = Array.isArray(resp?.data) ? resp.data : [];
-      setCarteiras(lista);
-      carregarInfoMembros(lista);
-    } catch (erro) {
-      console.error('Erro ao carregar carteiras:', erro);
-    } finally {
-      setCarregando(false);
-    }
-  };
-
   // Para cada carteira, descobre quantos membros ela tem e qual é o papel do usuário logado
-  const carregarInfoMembros = async (lista) => {
+  const carregarInfoMembros = useCallback(async (lista) => {
     const meuId = localStorage.getItem('usuarioId');
     const entradas = await Promise.all(
       lista.map(async (c) => {
@@ -56,7 +38,25 @@ function Carteiras() {
       })
     );
     setInfoMembros(Object.fromEntries(entradas));
-  };
+  }, []);
+
+  const carregarCarteiras = useCallback(async () => {
+    try {
+      setCarregando(true);
+      const resp = await carteiraService.listar();
+      const lista = Array.isArray(resp?.data) ? resp.data : [];
+      setCarteiras(lista);
+      carregarInfoMembros(lista);
+    } catch (erro) {
+      console.error('Erro ao carregar carteiras:', erro);
+    } finally {
+      setCarregando(false);
+    }
+  }, [carregarInfoMembros]);
+
+  useEffect(() => {
+    carregarCarteiras();
+  }, [carregarCarteiras]);
 
   const handleCriarCarteira = async (e) => {
     e.preventDefault();

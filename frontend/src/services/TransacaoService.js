@@ -46,4 +46,6 @@ class TransacaoService extends BaseService {
   }
 }
 
-export default new TransacaoService();
+const transacaoService = new TransacaoService();
+
+export default transacaoService;

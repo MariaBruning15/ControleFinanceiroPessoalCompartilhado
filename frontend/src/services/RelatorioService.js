@@ -24,4 +24,6 @@ class RelatorioService extends BaseService {
 
 }
 
-export default new RelatorioService();
+const relatorioService = new RelatorioService();
+
+export default relatorioService;

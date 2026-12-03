@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import transacaoService from '../../services/TransacaoService';
 import categoriaService from '../../services/CategoriaService';
@@ -63,7 +63,7 @@ function Transacoes() {
       }
     };
     resolverCarteira();
-  }, []);
+  }, [walletId]);
 
   useEffect(() => {
     const carregarCategorias = async () => {
@@ -83,13 +83,7 @@ function Transacoes() {
     carregarCategorias();
   }, []);
 
-  useEffect(() => {
-    if (walletId) {
-      carregarTransacoes(walletId, pagina);
-    }
-  }, [walletId, pagina, filtrosAplicados]);
-
-  const carregarTransacoes = async (carteiraId, numeroPagina, silencioso = false) => {
+  const carregarTransacoes = useCallback(async (carteiraId, numeroPagina, silencioso = false) => {
     try {
       if (!silencioso) setCarregando(true);
       setErro('');
@@ -105,7 +99,13 @@ function Transacoes() {
     } finally {
       if (!silencioso) setCarregando(false);
     }
-  };
+  }, [filtrosAplicados]);
+
+  useEffect(() => {
+    if (walletId) {
+      carregarTransacoes(walletId, pagina);
+    }
+  }, [walletId, pagina, carregarTransacoes]);
 
   const { conectado, online, atividades } = useCarteiraAoVivo(walletId, {
     onTransacao: (evento) => {
