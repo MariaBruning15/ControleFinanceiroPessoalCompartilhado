@@ -6,10 +6,11 @@ import jakarta.validation.constraints.Size;
 public class RedefinirSenhaRequestDTO {
 
     @NotBlank(message = "O token é obrigatório.")
+    @Size(max = 128, message = "Token inválido.")
     private String token;
 
     @NotBlank(message = "A nova senha é obrigatória.")
-    @Size(min = 6, message = "A senha deve ter no mínimo 6 caracteres.")
+    @Size(min = 8, max = 72, message = "A senha deve ter entre 8 e 72 caracteres.")
     private String novaSenha;
 
     public String getToken() { return token; }

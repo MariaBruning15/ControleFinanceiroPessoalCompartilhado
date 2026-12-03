@@ -3,6 +3,8 @@ package com.ifpr.backend.model;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -31,6 +33,7 @@ public class Usuario {
     @Column(nullable = false, unique = true, length = 150)
     private String email;
 
+    @JsonIgnore // o hash da senha jamais pode sair em respostas JSON (ex.: Transacao.criadoPor)
     @Column(nullable = false, length = 255)
     private String senha;
 
