@@ -212,6 +212,8 @@ function Relatorios() {
 
     resolverCarteira();
 
+    // Executa só na montagem da página; walletId é lido apenas uma vez.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
