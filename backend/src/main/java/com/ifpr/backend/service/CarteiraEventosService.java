@@ -22,6 +22,7 @@ import com.ifpr.backend.exception.ResourceNotFoundException;
 import com.ifpr.backend.model.Transacao;
 import com.ifpr.backend.model.Usuario;
 import com.ifpr.backend.repository.UsuarioRepository;
+import com.ifpr.backend.security.SseTicketService;
 
 /**
  * Tempo real das carteiras via Server-Sent Events (SSE).
@@ -42,10 +43,25 @@ public class CarteiraEventosService {
 
     private final CarteiraService carteiraService;
     private final UsuarioRepository usuarioRepository;
+    private final SseTicketService ticketService;
 
-    public CarteiraEventosService(CarteiraService carteiraService, UsuarioRepository usuarioRepository) {
+    public CarteiraEventosService(CarteiraService carteiraService, UsuarioRepository usuarioRepository,
+                                  SseTicketService ticketService) {
         this.carteiraService = carteiraService;
         this.usuarioRepository = usuarioRepository;
+        this.ticketService = ticketService;
+    }
+
+    /** Emite um ticket de uso único (30 s) para o membro autenticado abrir o canal SSE. */
+    public String emitirTicket(UUID carteiraId, UUID usuarioId) {
+        carteiraService.validarMembro(carteiraId, usuarioId);
+        return ticketService.emitir(usuarioId, carteiraId);
+    }
+
+    /** Abre o canal SSE a partir de um ticket (o EventSource não envia Authorization). */
+    public SseEmitter inscreverComTicket(UUID carteiraId, String ticket) {
+        UUID usuarioId = ticketService.consumir(ticket, carteiraId);
+        return inscrever(carteiraId, usuarioId);
     }
 
     /** Abre a conexão SSE de um membro com a carteira (só membros podem assistir). */

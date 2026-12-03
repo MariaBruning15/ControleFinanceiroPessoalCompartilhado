@@ -138,6 +138,10 @@ public class CarteiraService {
         }
     }
 
+    public boolean ehMembro(UUID carteiraId, UUID usuarioId) {
+        return carteiraMembroRepository.findByCarteiraIdAndUsuarioId(carteiraId, usuarioId).isPresent();
+    }
+
     public void validarMembro(UUID carteiraId, UUID usuarioId) {
         carteiraMembroRepository.findByCarteiraIdAndUsuarioId(carteiraId, usuarioId)
                 .orElseThrow(() -> new AcessoNegadoException("Acesso negado: Você não é membro desta carteira."));

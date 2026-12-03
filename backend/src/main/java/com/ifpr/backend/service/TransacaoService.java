@@ -75,9 +75,7 @@ public class TransacaoService {
                 .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado."));
 
         if (categoryId != null) {
-            Categoria categoria = categoriaRepository.findById(categoryId)
-                    .orElseThrow(() -> new ResourceNotFoundException("Categoria não encontrada."));
-            transacao.setCategoria(categoria);
+            transacao.setCategoria(buscarCategoriaPermitida(categoryId, carteiraId, usuarioId));
         }
 
         transacao.setCarteira(carteira);
@@ -96,9 +94,7 @@ public class TransacaoService {
                 .orElseThrow(() -> new ResourceNotFoundException("Transação não encontrada nesta carteira."));
 
         if (categoryId != null) {
-            Categoria categoria = categoriaRepository.findById(categoryId)
-                    .orElseThrow(() -> new ResourceNotFoundException("Categoria não encontrada."));
-            transacao.setCategoria(categoria);
+            transacao.setCategoria(buscarCategoriaPermitida(categoryId, carteiraId, usuarioId));
         } else {
             transacao.setCategoria(null);
         }
@@ -168,5 +164,23 @@ public class TransacaoService {
                 .collect(Collectors.toList());
 
         return new DashboardSummaryDTO(totalIncome, totalExpense, balance, transactionCount, byCategory, byMonth);
+    }
+
+    /**
+     * Uma transação só pode usar categoria padrão do sistema ou categoria criada por um membro
+     * da própria carteira. Impede referenciar categorias de estranhos pelo UUID (IDOR).
+     */
+    private Categoria buscarCategoriaPermitida(UUID categoriaId, UUID carteiraId, UUID usuarioId) {
+        Categoria categoria = categoriaRepository.findById(categoriaId)
+                .orElseThrow(() -> new ResourceNotFoundException("Categoria não encontrada."));
+
+        if (categoria.getUsuario() != null) {
+            UUID donoId = categoria.getUsuario().getId();
+            boolean permitida = donoId.equals(usuarioId) || carteiraService.ehMembro(carteiraId, donoId);
+            if (!permitida) {
+                throw new ResourceNotFoundException("Categoria não encontrada.");
+            }
+        }
+        return categoria;
     }
 }
