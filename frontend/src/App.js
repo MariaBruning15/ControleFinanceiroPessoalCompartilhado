@@ -11,12 +11,14 @@ import Transacoes from './pages/Transacoes/Transacoes';
 import Relatorios from './pages/Relatorios/Relatorios';
 import AlterarSenha from './pages/AlterarSenha/AlterarSenha';
 import { PrivateRoute } from './routes/PrivateRouter';
+import OfflineBanner from './components/OfflineBanner/OfflineBanner';
 
 
 
 function App() {
   return (
     <BrowserRouter>
+      <OfflineBanner />
       <Routes>
         <Route path="/" element={<Login />} />
         <Route path="/cadastro" element={<Cadastro />} />
