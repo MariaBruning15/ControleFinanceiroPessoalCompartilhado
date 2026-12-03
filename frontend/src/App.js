@@ -9,11 +9,10 @@ import Categorias from './pages/Categorias/Categorias';
 import Carteiras from './pages/Carteiras/Carteiras';
 import Transacoes from './pages/Transacoes/Transacoes';
 import Relatorios from './pages/Relatorios/Relatorios';
+import Perfil from './pages/Perfil/Perfil';
 import AlterarSenha from './pages/AlterarSenha/AlterarSenha';
 import { PrivateRoute } from './routes/PrivateRouter';
 import OfflineBanner from './components/OfflineBanner/OfflineBanner';
-
-
 
 function App() {
   return (
@@ -29,6 +28,7 @@ function App() {
         <Route path="/carteiras" element={<PrivateRoute><Carteiras /></PrivateRoute>} />
         <Route path="/transacoes" element={<PrivateRoute><Transacoes /></PrivateRoute>} />
         <Route path="/relatorios" element={<PrivateRoute><Relatorios /></PrivateRoute>} />
+        <Route path="/perfil" element={<PrivateRoute><Perfil /></PrivateRoute>} />
         <Route path="/app/perfil/senha" element={<PrivateRoute><AlterarSenha /></PrivateRoute>} />
         <Route path="/redefinir-senha/:token" element={<RedefinirSenha />} />
       </Routes>

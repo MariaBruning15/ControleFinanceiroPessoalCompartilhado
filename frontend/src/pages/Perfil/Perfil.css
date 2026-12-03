@@ -1,0 +1,43 @@
+@import '../../index.css';
+@import '../Dashboard/Dashboard.css';
+
+/* Avatar em destaque no card de resumo do perfil */
+.perfil-avatar-grande {
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary-color), var(--tertiary-color));
+  border: 0.12rem solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+/* Campos de formulário translúcidos no estilo vidro fosco */
+.campo-glass {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  color: #ffffff !important;
+}
+
+.campo-glass::placeholder {
+  color: rgba(255, 255, 255, 0.55) !important;
+}
+
+.campo-glass:focus {
+  background-color: rgba(255, 255, 255, 0.18) !important;
+  border-color: rgba(255, 255, 255, 0.5) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+.campo-glass:disabled {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+  color: rgba(255, 255, 255, 0.55) !important;
+  cursor: not-allowed;
+}

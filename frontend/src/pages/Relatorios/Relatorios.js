@@ -1,8 +1,8 @@
-
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import relatorioService from '../../services/RelatorioService';
 import carteiraService from '../../services/CarteiraService';
+import CardComponent from '../../components/Card/Card';
 import './Relatorios.css';
 
 const moeda = (valor) =>
@@ -49,7 +49,6 @@ function nomeDoMes(mes) {
   );
 }
 
-// Variação percentual em relação ao mês anterior.
 function textoVariacao(atual, anterior) {
   const a = Number(atual || 0);
   const b = Number(anterior || 0);
@@ -70,17 +69,12 @@ function textoVariacao(atual, anterior) {
   )}% vs mês anterior`;
 }
 
-// Neutraliza "injeção de fórmula" (CSV/Excel injection): textos digitados por usuários que
-// começam com = + - @ (ou TAB/CR) seriam executados como fórmula ao abrir o arquivo no Excel.
-// Em carteira compartilhada, outro membro poderia plantar isso na descrição de uma transação.
-// Use SOMENTE em texto livre (nunca em números, que podem ser negativos de verdade).
 function textoSeguro(valor) {
   if (valor === null || valor === undefined) return '';
   const texto = String(valor);
   return /^[=+\-@\t\r]/.test(texto) ? `'${texto}` : texto;
 }
 
-// Escapa os valores para exportação CSV.
 function escaparCsv(valor) {
   const texto =
     valor === null || valor === undefined
@@ -92,7 +86,6 @@ function escaparCsv(valor) {
     : texto;
 }
 
-// Gera o arquivo CSV.
 function gerarCsv(r) {
   const num = (v) =>
     Number(v || 0).toFixed(2).replace('.', ',');
@@ -174,14 +167,12 @@ function Relatorios() {
 
   const [erro, setErro] = useState('');
 
-  // Estados da análise com inteligência artificial.
   const [analiseIA, setAnaliseIA] = useState('');
 
   const [carregandoIA, setCarregandoIA] = useState(false);
 
   const [erroIA, setErroIA] = useState('');
 
-  // Garante uma carteira ativa.
   useEffect(() => {
     const resolverCarteira = async () => {
       if (walletId) return;
@@ -221,10 +212,8 @@ function Relatorios() {
 
     resolverCarteira();
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Carrega o relatório sempre que a carteira ou o mês mudar.
   useEffect(() => {
     if (!walletId || !mes) return;
 
@@ -235,7 +224,6 @@ function Relatorios() {
         setCarregando(true);
         setErro('');
 
-        // Limpa a análise anterior ao trocar de mês.
         setAnaliseIA('');
         setErroIA('');
 
@@ -275,7 +263,6 @@ function Relatorios() {
     };
   }, [walletId, mes]);
 
-  // Solicita a análise financeira ao Gemini.
   const handleAnalisarIA = async () => {
     if (!walletId || !mes || !relatorio) return;
 
@@ -313,7 +300,6 @@ function Relatorios() {
     }
   };
 
-  // Exporta o relatório para CSV.
   const handleExportarCsv = () => {
     if (!relatorio) return;
 
@@ -339,14 +325,12 @@ function Relatorios() {
     URL.revokeObjectURL(url);
   };
 
-  // Encerra a sessão.
   const handleLogout = () => {
     localStorage.clear();
 
     navigate('/');
   };
 
-  // Separa receitas e despesas por categoria.
   const receitasPorCategoria =
     relatorio?.porCategoria?.filter(
       (c) => c.tipo === 'RECEITA'
@@ -360,7 +344,6 @@ function Relatorios() {
   const resultadoPositivo =
     Number(relatorio?.resultadoMes || 0) >= 0;
 
-  // Renderiza os dados de cada categoria.
   const tabelaCategorias = (
     titulo,
     lista,
@@ -418,15 +401,12 @@ function Relatorios() {
   );
 
   return (
-    <div
-      className="d-flex text-white min-vh-100 relatorio-pagina"
-      style={{ backgroundColor: '#1a1f36' }}
-    >
+    <div className="dashboard-layout d-flex text-white min-vh-100 relatorio-pagina">
       <aside
         className="p-3 border-end border-secondary d-flex flex-column no-print"
         style={{
-          width: '240px',
-          backgroundColor: '#141824',
+          width: '20%',
+          backgroundColor: 'var(--secondary-color)',
         }}
       >
         <h3 className="text-primary font-weight-bold mb-4">
@@ -435,14 +415,14 @@ function Relatorios() {
 
         <nav className="nav flex-column gap-2">
           <button
-            className="btn btn-outline-light text-start w-100"
+            className="btn btn-secondary text-start w-100"
             onClick={() => navigate('/dashboard')}
           >
             Dashboard
           </button>
 
           <button
-            className="btn btn-outline-light text-start w-100"
+            className="btn btn-secondary text-start w-100"
             onClick={() => navigate('/transacoes')}
           >
             Transações
@@ -453,20 +433,20 @@ function Relatorios() {
           </button>
 
           <button
-            className="btn btn-outline-light text-start w-100"
+            className="btn btn-secondary text-start w-100"
             onClick={() => navigate('/categorias')}
           >
             Categorias
           </button>
 
           <button
-            className="btn btn-outline-light text-start w-100"
+            className="btn btn-secondary text-start w-100"
             onClick={() => navigate('/carteiras')}
           >
             Carteiras
           </button>
 
-          <button className="btn btn-outline-light text-start w-100">
+          <button className="btn btn-secondary text-start w-100" onClick={() => navigate('/perfil')}>
             Perfil
           </button>
         </nav>
@@ -475,18 +455,18 @@ function Relatorios() {
       <main className="flex-grow-1 d-flex flex-column">
 
         <header
-          className="p-3 border-bottom border-secondary d-flex justify-content-between align-items-center no-print"
-          style={{ backgroundColor: '#141824' }}
+          className="p-3 border-secondary d-flex justify-content-between align-items-center no-print"
+          style={{ backgroundColor: 'transparent' }}
         >
           <h4 className="m-0">Relatórios</h4>
 
           <div className="d-flex align-items-center gap-3">
             <div className="d-flex align-items-center gap-2">
               <div
-                className="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold"
+                className="rounded-circle text-white d-flex align-items-center justify-content-center fw-bold"
                 style={{
-                  width: '38px',
-                  height: '38px',
+                  width: '2.3rem',
+                  height: '2.3rem',
                 }}
               >
                 {usuarioInicial}
@@ -496,7 +476,7 @@ function Relatorios() {
             </div>
 
             <button
-              className="btn btn-outline-danger btn-sm"
+              className="btn btn-danger btn-sm"
               onClick={handleLogout}
             >
               Sair
@@ -510,7 +490,7 @@ function Relatorios() {
 
             <div className="d-flex align-items-center gap-2">
               <button
-                className="btn btn-outline-light btn-sm"
+                className="btn btn-secondary btn-sm"
                 onClick={() =>
                   setMes(somarMeses(mes, -1))
                 }
@@ -521,7 +501,7 @@ function Relatorios() {
 
               <input
                 type="month"
-                className="form-control form-control-sm"
+                className="form-control form-control-sm mes-input-glass"
                 style={{ width: '170px' }}
                 value={mes}
                 max={mesAtual()}
@@ -531,7 +511,7 @@ function Relatorios() {
               />
 
               <button
-                className="btn btn-outline-light btn-sm"
+                className="btn btn-secondary btn-sm"
                 onClick={() =>
                   setMes(somarMeses(mes, 1))
                 }
@@ -545,7 +525,7 @@ function Relatorios() {
             <div className="d-flex flex-wrap gap-2">
 
               <button
-                className="btn btn-outline-info btn-sm"
+                className="btn btn-secondary btn-sm"
                 onClick={handleAnalisarIA}
                 disabled={!relatorio || carregandoIA || carregando}
               >
@@ -563,7 +543,7 @@ function Relatorios() {
               </button>
 
               <button
-                className="btn btn-outline-light btn-sm"
+                className="btn btn-secondary btn-sm"
                 onClick={handleExportarCsv}
                 disabled={!relatorio}
               >
@@ -623,54 +603,47 @@ function Relatorios() {
 
               {/* CARD DA ANÁLISE COM IA */}
               {analiseIA && (
-                <div className="card text-white border-0 mb-4 card-analise-ia">
-                  <div className="card-body p-4">
+                <CardComponent variant="painel" className="mb-4 card-analise-ia">
+                  <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                      <h5 className="mb-1">
+                        ✨ Análise financeira com inteligência artificial
+                      </h5>
 
-                    <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                      <div>
-                        <h5 className="mb-1">
-                          ✨ Análise financeira com inteligência artificial
-                        </h5>
-
-                        <small className="text-white-50">
-                          Gerada pelo Google Gemini para{' '}
-                          {nomeDoMes(relatorio.mes)}
-                        </small>
-                      </div>
-
-                      <span className="badge bg-info text-dark">
-                        Gemini
-                      </span>
+                      <small className="text-white-50">
+                        Gerada pelo Google Gemini para{' '}
+                        {nomeDoMes(relatorio.mes)}
+                      </small>
                     </div>
 
-                    <div className="analise-ia-texto">
-                      {analiseIA}
-                    </div>
-
-                    <div className="mt-3 no-print">
-                      <button
-                        className="btn btn-outline-info btn-sm"
-                        onClick={handleAnalisarIA}
-                        disabled={carregandoIA}
-                      >
-                        {carregandoIA
-                          ? 'Gerando novamente...'
-                          : '↻ Gerar nova análise'}
-                      </button>
-                    </div>
-
+                    <span className="badge bg-info text-dark">
+                      Gemini
+                    </span>
                   </div>
-                </div>
+
+                  <div className="analise-ia-texto">
+                    {analiseIA}
+                  </div>
+
+                  <div className="mt-3 no-print">
+                    <button
+                      className="btn btn-secondary btn-sm"
+                      onClick={handleAnalisarIA}
+                      disabled={carregandoIA}
+                    >
+                      {carregandoIA
+                        ? 'Gerando novamente...'
+                        : '↻ Gerar nova análise'}
+                    </button>
+                  </div>
+                </CardComponent>
               )}
 
               {/* CARDS DE RESUMO FINANCEIRO */}
               <div className="row mb-2">
 
                 <div className="col-md-3 mb-3">
-                  <div
-                    className="card text-white p-3 border-0 h-100"
-                    style={{ backgroundColor: '#232943' }}
-                  >
+                  <CardComponent variant="painel" className="h-100">
                     <small className="text-white-50">
                       Saldo no início do mês
                     </small>
@@ -678,14 +651,11 @@ function Relatorios() {
                     <h4 className="mt-2 mb-0">
                       {moeda(relatorio.saldoInicial)}
                     </h4>
-                  </div>
+                  </CardComponent>
                 </div>
 
                 <div className="col-md-3 mb-3">
-                  <div
-                    className="card text-white p-3 border-0 h-100"
-                    style={{ backgroundColor: '#232943' }}
-                  >
+                  <CardComponent variant="painel" className="h-100">
                     <small className="text-white-50">
                       Receitas
                     </small>
@@ -700,14 +670,11 @@ function Relatorios() {
                         relatorio.receitasMesAnterior
                       )}
                     </small>
-                  </div>
+                  </CardComponent>
                 </div>
 
                 <div className="col-md-3 mb-3">
-                  <div
-                    className="card text-white p-3 border-0 h-100"
-                    style={{ backgroundColor: '#232943' }}
-                  >
+                  <CardComponent variant="painel" className="h-100">
                     <small className="text-white-50">
                       Despesas
                     </small>
@@ -722,14 +689,11 @@ function Relatorios() {
                         relatorio.despesasMesAnterior
                       )}
                     </small>
-                  </div>
+                  </CardComponent>
                 </div>
 
                 <div className="col-md-3 mb-3">
-                  <div
-                    className="card text-white p-3 border-0 h-100"
-                    style={{ backgroundColor: '#232943' }}
-                  >
+                  <CardComponent variant="painel" className="h-100">
                     <small className="text-white-50">
                       Saldo no fim do mês
                     </small>
@@ -749,20 +713,13 @@ function Relatorios() {
                       {resultadoPositivo ? '+' : ''}
                       {moeda(relatorio.resultadoMes)}
                     </small>
-                  </div>
+                  </CardComponent>
                 </div>
 
               </div>
 
               {/* CATEGORIAS */}
-              <div
-                className="card text-white p-3 border-0 mb-4"
-                style={{ backgroundColor: '#232943' }}
-              >
-                <h5 className="mb-3">
-                  Por categoria
-                </h5>
-
+              <CardComponent variant="painel" title="Por categoria" className="mb-4">
                 <div className="row">
                   {tabelaCategorias(
                     'Despesas',
@@ -778,17 +735,10 @@ function Relatorios() {
                     '#2ecc71'
                   )}
                 </div>
-              </div>
+              </CardComponent>
 
               {/* MAIORES DESPESAS */}
-              <div
-                className="card text-white p-3 border-0 mb-4"
-                style={{ backgroundColor: '#232943' }}
-              >
-                <h5 className="mb-3">
-                  Maiores despesas do mês
-                </h5>
-
+              <CardComponent variant="painel" title="Maiores despesas do mês" className="mb-4">
                 {(!relatorio.maioresDespesas ||
                   relatorio.maioresDespesas.length === 0) ? (
                   <small className="text-white-50">
@@ -821,17 +771,10 @@ function Relatorios() {
                     ))}
                   </ul>
                 )}
-              </div>
+              </CardComponent>
 
               {/* EXTRATO DO MÊS */}
-              <div
-                className="card text-white p-3 border-0"
-                style={{ backgroundColor: '#232943' }}
-              >
-                <h5 className="mb-3">
-                  Extrato do mês
-                </h5>
-
+              <CardComponent variant="painel" title="Extrato do mês">
                 {(!relatorio.lancamentos ||
                   relatorio.lancamentos.length === 0) ? (
                   <small className="text-white-50">
@@ -839,10 +782,7 @@ function Relatorios() {
                   </small>
                 ) : (
                   <div className="table-responsive">
-                    <table
-                      className="table table-dark align-middle mb-0"
-                      style={{ '--bs-table-bg': 'transparent' }}
-                    >
+                    <table className="table table-hover align-middle mb-0 table-glass">
                       <thead>
                         <tr>
                           <th>Data</th>
@@ -886,7 +826,7 @@ function Relatorios() {
                     </table>
                   </div>
                 )}
-              </div>
+              </CardComponent>
 
             </>
           )}

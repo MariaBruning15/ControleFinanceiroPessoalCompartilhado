@@ -1,3 +1,5 @@
+@import '../../index.css';
+@import '../Dashboard/Dashboard.css';
 
 .relatorio-barra {
   height: 8px;
@@ -11,11 +13,25 @@
   border-radius: 4px;
 }
 
-/* Card da análise do Gemini */
-.card-analise-ia {
-  background: linear-gradient(135deg, #232943, #292f50);
-  border: 1px solid rgba(13, 202, 240, 0.3) !important;
-  border-radius: 12px;
+/* Input de mês no estilo glassmorphism */
+.mes-input-glass {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  color: #ffffff !important;
+  color-scheme: dark;
+}
+
+.mes-input-glass:focus {
+  background-color: rgba(255, 255, 255, 0.18) !important;
+  border-color: rgba(255, 255, 255, 0.5) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+/* Card da análise do Gemini com vidro fosco e destaque ciano */
+.card-analise-ia.card-painel {
+  background: linear-gradient(135deg, rgba(59, 77, 142, 0.22), rgba(39, 14, 101, 0.35)) !important;
+  border: 1px solid rgba(13, 202, 240, 0.4) !important;
 }
 
 .analise-ia-texto {
@@ -26,9 +42,28 @@
   overflow-wrap: anywhere;
 }
 
+/* Tabela transparente dentro do Card de vidro fosco */
+.table-glass {
+  --bs-table-bg: transparent !important;
+  --bs-table-hover-bg: rgba(255, 255, 255, 0.08) !important;
+  color: #ffffff !important;
+}
+
+.table-glass th {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2) !important;
+  color: #e2e8f0;
+  font-weight: 600;
+}
+
+.table-glass td {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #ffffff;
+}
+
 /* Impressão / salvar como PDF */
 @media print {
-  .no-print {
+  .no-print,
+  .dashboard-layout::before {
     display: none !important;
   }
 
@@ -37,6 +72,8 @@
     background: #fff !important;
     color: #000 !important;
     box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
   }
 
   .relatorio-pagina {
@@ -62,7 +99,8 @@
     break-inside: avoid;
   }
 
-  .card-analise-ia {
+  .card-analise-ia,
+  .card-analise-ia.card-painel {
     background: #fff !important;
     border: 1px solid #ccc !important;
   }

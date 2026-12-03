@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import carteiraService from '../../services/CarteiraService';
 import CompartilharCarteiraModal, { rotuloPapel } from '../../components/CompartilharCarteiraModal/CompartilharCarteiraModal';
+import CardComponent from '../../components/Card/Card';
 import './Carteiras.css';
 
 function Carteiras() {
@@ -19,10 +20,9 @@ function Carteiras() {
   const [descricao, setDescricao] = useState('');
   const [saldoInicial, setSaldoInicial] = useState('');
   const [erro, setErro] = useState('');
-  const [infoMembros, setInfoMembros] = useState({}); // id da carteira -> { total, meuPapel }
+  const [infoMembros, setInfoMembros] = useState({});
   const [carteiraCompartilhando, setCarteiraCompartilhando] = useState(null);
 
-  // Para cada carteira, descobre quantos membros ela tem e qual é o papel do usuário logado
   const carregarInfoMembros = useCallback(async (lista) => {
     const meuId = localStorage.getItem('usuarioId');
     const entradas = await Promise.all(
@@ -80,7 +80,6 @@ function Carteiras() {
       setSaldoInicial('');
       await carregarCarteiras();
 
-      // Se essa é a primeira carteira do usuário, já deixa ela ativa
       if (!carteiraAtivaId && resp?.data?.id) {
         handleUsarCarteira(resp.data.id);
       }
@@ -121,27 +120,27 @@ function Carteiras() {
   };
 
   return (
-    <div className="d-flex text-white min-vh-100" style={{ backgroundColor: '#1a1f36' }}>
+    <div className="dashboard-layout d-flex text-white min-vh-100">
 
-      <aside className="p-3 border-end border-secondary d-flex flex-column" style={{ width: '240px', backgroundColor: '#141824' }}>
+      <aside className="p-3 border-end border-secondary d-flex flex-column" style={{ width: '20%', backgroundColor: 'var(--secondary-color)' }}>
         <h3 className="text-primary font-weight-bold mb-4">Mercúrio</h3>
         <nav className="nav flex-column gap-2">
-          <button className="btn btn-outline-light text-start w-100" onClick={() => navigate('/dashboard')}>Dashboard</button>
-          <button className="btn btn-outline-light text-start w-100" onClick={() => navigate('/transacoes')}>Transações</button>
-          <button className="btn btn-outline-light text-start w-100" onClick={() => navigate('/relatorios')}>Relatórios</button>
-          <button className="btn btn-outline-light text-start w-100" onClick={() => navigate('/categorias')}>Categorias</button>
-          <button className="btn btn-primary text-start w-100">Carteiras</button>
-          <button className="btn btn-outline-light text-start w-100">Perfil</button>
+          <button className="btn btn-secondary text-start w-100" onClick={() => navigate('/dashboard')}>Dashboard</button>
+          <button className="btn btn-secondary text-start w-100" onClick={() => navigate('/transacoes')}>Transações</button>
+          <button className="btn btn-secondary text-start w-100" onClick={() => navigate('/relatorios')}>Relatórios</button>
+          <button className="btn btn-secondary text-start w-100" onClick={() => navigate('/categorias')}>Categorias</button>
+          <button className="btn btn-primary text-start w-100" onClick={() => navigate('/carteiras')}>Carteiras</button>
+          <button className="btn btn-secondary text-start w-100" onClick={() => navigate('/perfil')}>Perfil</button>
         </nav>
       </aside>
 
       <main className="flex-grow-1 d-flex flex-column">
 
-        <header className="p-3 border-bottom border-secondary d-flex justify-content-between align-items-center" style={{ backgroundColor: '#141824' }}>
+        <header className="p-3 border-secondary d-flex justify-content-between align-items-center" style={{ backgroundColor: 'transparent' }}>
           <h4 className="m-0">Carteiras</h4>
           <div className="d-flex align-items-center gap-3">
             <div className="d-flex align-items-center gap-2">
-              <div className="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold" style={{ width: '38px', height: '38px' }}>
+              <div className="rounded-circle text-white d-flex align-items-center justify-content-center fw-bold" style={{ width: '2.3rem', height: '2.3rem' }}>
                 {usuarioInicial}
               </div>
               <span>{usuarioNome}</span>
@@ -153,14 +152,13 @@ function Carteiras() {
         <div className="p-4 flex-grow-1">
           <div className="row">
             <div className="col-lg-4 mb-4">
-              <div className="card text-white p-3 border-0" style={{ backgroundColor: '#232943' }}>
-                <h5 className="mb-3">Nova Carteira</h5>
+              <CardComponent variant="painel" title="Nova Carteira" className="h-100">
                 <form onSubmit={handleCriarCarteira}>
                   <div className="mb-3">
                     <label className="form-label">Nome</label>
                     <input
                       type="text"
-                      className="form-control"
+                      className="form-control campo-glass"
                       value={nome}
                       onChange={(e) => setNome(e.target.value)}
                       placeholder="Ex: Carteira Pessoal, Casa..."
@@ -170,7 +168,7 @@ function Carteiras() {
                     <label className="form-label">Descrição (opcional)</label>
                     <input
                       type="text"
-                      className="form-control"
+                      className="form-control campo-glass"
                       value={descricao}
                       onChange={(e) => setDescricao(e.target.value)}
                       placeholder="Ex: Gastos do dia a dia"
@@ -181,7 +179,7 @@ function Carteiras() {
                     <input
                       type="number"
                       step="0.01"
-                      className="form-control"
+                      className="form-control campo-glass"
                       value={saldoInicial}
                       onChange={(e) => setSaldoInicial(e.target.value)}
                       placeholder="0,00"
@@ -192,19 +190,18 @@ function Carteiras() {
                     {salvando ? 'Salvando...' : 'Adicionar Carteira'}
                   </button>
                 </form>
-              </div>
+              </CardComponent>
             </div>
 
             <div className="col-lg-8 mb-4">
-              <div className="card text-white p-3 border-0" style={{ backgroundColor: '#232943' }}>
-                <h5 className="mb-3">Suas Carteiras</h5>
+              <CardComponent variant="painel" title="Suas Carteiras" className="h-100">
                 {carregando ? (
                   <div className="d-flex flex-column align-items-center justify-content-center py-5">
                     <div className="spinner-border text-primary mb-3" role="status"></div>
                     <p>Carregando carteiras...</p>
                   </div>
                 ) : carteiras.length === 0 ? (
-                  <p className="text-white text-center py-4">Nenhuma carteira cadastrada ainda. Crie a primeira ao lado.</p>
+                  <p className="text-white-50 text-center py-4 mb-0">Nenhuma carteira cadastrada ainda. Crie a primeira ao lado.</p>
                 ) : (
                   <ul className="list-group list-group-flush">
                     {carteiras.map((cart) => {
@@ -227,12 +224,12 @@ function Carteiras() {
                                 <span className="badge bg-secondary ms-1">{rotuloPapel(infoMembros[cart.id].meuPapel)}</span>
                               )}
                             </div>
-                            {cart.descricao && <small className="text-white d-block">{cart.descricao}</small>}
-                            <small className="text-white">Saldo inicial: R$ {Number(cart.saldoInicial || 0).toFixed(2)}</small>
+                            {cart.descricao && <small className="text-white-50 d-block">{cart.descricao}</small>}
+                            <small className="text-white-50">Saldo inicial: R$ {Number(cart.saldoInicial || 0).toFixed(2)}</small>
                           </div>
                           <div className="d-flex gap-2">
                             {!ativa && (
-                              <button className="btn btn-sm btn-outline-light" onClick={() => handleUsarCarteira(cart.id)}>
+                              <button className="btn btn-sm btn-secondary" onClick={() => handleUsarCarteira(cart.id)}>
                                 Usar esta
                               </button>
                             )}
@@ -253,7 +250,7 @@ function Carteiras() {
                     })}
                   </ul>
                 )}
-              </div>
+              </CardComponent>
             </div>
           </div>
         </div>

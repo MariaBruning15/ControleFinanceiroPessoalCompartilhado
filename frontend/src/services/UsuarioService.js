@@ -30,7 +30,15 @@ class UsuarioService extends BaseService {
     });
     return resposta;
   }
+
+  async atualizarPerfil(nome) {
+    const resposta = await this.api.put(`${this.endPoint}/me`, { nome });
+    return resposta;
+  }
+  
 }
+
+
 
 const usuarioService = new UsuarioService();
 

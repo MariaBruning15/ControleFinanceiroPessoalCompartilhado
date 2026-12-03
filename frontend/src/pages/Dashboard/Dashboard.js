@@ -199,7 +199,7 @@ function Dashboard() {
           <button className="btn btn-secondary text-start w-100" onClick={() => navigate('/relatorios')}>Relatórios</button>
           <button className="btn btn-secondary text-start w-100" onClick={() => navigate('/categorias')}>Categorias</button>
           <button className="btn btn-secondary text-start w-100" onClick={() => navigate('/carteiras')}>Carteiras</button>
-          <button className="btn btn-secondary text-start w-100">Perfil</button>
+          <button className="btn btn-secondary text-start w-100" onClick={() => navigate('/perfil')}>Perfil</button>
         </nav>
       </aside>
 
