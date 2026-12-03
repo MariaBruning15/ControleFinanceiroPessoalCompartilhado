@@ -24,8 +24,8 @@ function RedefinirSenha() {
       return;
     }
 
-    if (novaSenha.length < 6) {
-      setErro('A senha deve ter no mínimo 6 caracteres.');
+    if (novaSenha.length < 8) {
+      setErro('A senha deve ter no mínimo 8 caracteres.');
       return;
     }
 

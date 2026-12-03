@@ -70,6 +70,16 @@ function textoVariacao(atual, anterior) {
   )}% vs mês anterior`;
 }
 
+// Neutraliza "injeção de fórmula" (CSV/Excel injection): textos digitados por usuários que
+// começam com = + - @ (ou TAB/CR) seriam executados como fórmula ao abrir o arquivo no Excel.
+// Em carteira compartilhada, outro membro poderia plantar isso na descrição de uma transação.
+// Use SOMENTE em texto livre (nunca em números, que podem ser negativos de verdade).
+function textoSeguro(valor) {
+  if (valor === null || valor === undefined) return '';
+  const texto = String(valor);
+  return /^[=+\-@\t\r]/.test(texto) ? `'${texto}` : texto;
+}
+
 // Escapa os valores para exportação CSV.
 function escaparCsv(valor) {
   const texto =
@@ -89,7 +99,7 @@ function gerarCsv(r) {
 
   const linhas = [
     ['Relatório mensal', nomeDoMes(r.mes)],
-    ['Carteira', r.carteiraNome],
+    ['Carteira', textoSeguro(r.carteiraNome)],
     [],
     ['RESUMO'],
     ['Saldo no início do mês', num(r.saldoInicial)],
@@ -109,7 +119,7 @@ function gerarCsv(r) {
     ],
     ...r.porCategoria.map((c) => [
       c.tipo === 'RECEITA' ? 'Receita' : 'Despesa',
-      c.categoria,
+      textoSeguro(c.categoria),
       num(c.total),
       c.quantidade,
       Number(c.percentual || 0)
@@ -128,11 +138,11 @@ function gerarCsv(r) {
     ],
     ...r.lancamentos.map((l) => [
       formatarData(l.data),
-      l.descricao,
-      l.categoria,
+      textoSeguro(l.descricao),
+      textoSeguro(l.categoria),
       l.tipo === 'RECEITA' ? 'Receita' : 'Despesa',
       num(l.valor),
-      l.criadoPor,
+      textoSeguro(l.criadoPor),
     ]),
   ];
 

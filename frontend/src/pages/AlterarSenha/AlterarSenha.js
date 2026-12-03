@@ -23,9 +23,9 @@ function AlterarSenha() {
     setErroGeral('');
     setErroSenhaAtual('');
 
-    // 1. Validação de critérios da Nova Senha (mínimo 6 caracteres)
-    if (novaSenha.length < 6) {
-      setErroGeral('A nova senha deve conter no mínimo 6 caracteres.');
+    // 1. Validação de critérios da Nova Senha (mínimo 8 caracteres)
+    if (novaSenha.length < 8) {
+      setErroGeral('A nova senha deve conter no mínimo 8 caracteres.');
       return;
     }
 

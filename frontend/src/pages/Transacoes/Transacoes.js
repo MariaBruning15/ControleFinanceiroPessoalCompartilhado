@@ -4,6 +4,7 @@ import transacaoService from '../../services/TransacaoService';
 import categoriaService from '../../services/CategoriaService';
 import carteiraService from '../../services/CarteiraService';
 import TransacaoModal from '../../components/TransacaoModal/TransacaoModal';
+import CardComponent from '../../components/Card/Card';
 import AtividadeCarteira from '../../components/AtividadeCarteira/AtividadeCarteira';
 import useCarteiraAoVivo from '../../hooks/useCarteiraAoVivo';
 import './Transacoes.css';
@@ -12,7 +13,6 @@ const TAMANHO_PAGINA = 10;
 const FILTROS_VAZIOS = { tipo: '', categoryId: '', startDate: '', endDate: '' };
 
 function formatarData(data) {
-  // Recebe 'YYYY-MM-DD' e evita conversão de fuso horário
   if (!data) return '—';
   const [ano, mes, dia] = String(data).split('T')[0].split('-');
   return `${dia}/${mes}/${ano}`;
@@ -32,8 +32,8 @@ function Transacoes() {
   const [transacoes, setTransacoes] = useState([]);
   const [categorias, setCategorias] = useState([]);
   const [categoriasPorId, setCategoriasPorId] = useState({});
-  const [filtros, setFiltros] = useState(FILTROS_VAZIOS); // valores digitados no formulário
-  const [filtrosAplicados, setFiltrosAplicados] = useState(FILTROS_VAZIOS); // valores usados na busca
+  const [filtros, setFiltros] = useState(FILTROS_VAZIOS);
+  const [filtrosAplicados, setFiltrosAplicados] = useState(FILTROS_VAZIOS);
   const [erroFiltro, setErroFiltro] = useState('');
   const [pagina, setPagina] = useState(0);
   const [totalPaginas, setTotalPaginas] = useState(0);
@@ -41,9 +41,8 @@ function Transacoes() {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
   const [excluindoId, setExcluindoId] = useState(null);
-  const [modal, setModal] = useState({ aberto: false, transacao: null }); // transacao null = criando
+  const [modal, setModal] = useState({ aberto: false, transacao: null });
 
-  // Garante que existe uma carteira ativa (mesma lógica do Dashboard, sem criar nada)
   useEffect(() => {
     const resolverCarteira = async () => {
       if (walletId) return;
@@ -64,10 +63,8 @@ function Transacoes() {
       }
     };
     resolverCarteira();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Carrega as categorias uma vez, para exibir o nome mesmo que a transação não traga o objeto completo
   useEffect(() => {
     const carregarCategorias = async () => {
       try {
@@ -90,10 +87,8 @@ function Transacoes() {
     if (walletId) {
       carregarTransacoes(walletId, pagina);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [walletId, pagina, filtrosAplicados]);
 
-  // silencioso = true atualiza a lista sem trocá-la pelo "carregando" (usado no tempo real)
   const carregarTransacoes = async (carteiraId, numeroPagina, silencioso = false) => {
     try {
       if (!silencioso) setCarregando(true);
@@ -112,7 +107,6 @@ function Transacoes() {
     }
   };
 
-  // Tempo real: quando outro membro mexe numa transação, atualiza a lista na hora
   const { conectado, online, atividades } = useCarteiraAoVivo(walletId, {
     onTransacao: (evento) => {
       if (evento.usuarioId !== localStorage.getItem('usuarioId')) {
@@ -127,8 +121,6 @@ function Transacoes() {
   const fecharModal = () => setModal({ aberto: false, transacao: null });
 
   const handleSalvo = () => {
-    // Nova transação: vai para a primeira página (ordenada pela data mais recente).
-    // Edição: recarrega a página atual.
     if (!modal.transacao && pagina !== 0) {
       setPagina(0);
     } else {
@@ -146,8 +138,6 @@ function Transacoes() {
       setExcluindoId(t.id);
       await transacaoService.remover(walletId, t.id);
 
-      // Se era o último item da página (e não é a primeira), volta uma página;
-      // caso contrário, recarrega a página atual.
       if (transacoes.length === 1 && pagina > 0) {
         setPagina((p) => p - 1);
       } else {
@@ -164,7 +154,6 @@ function Transacoes() {
   const handleMudarFiltro = (campo, valor) => {
     setFiltros((atual) => {
       const novo = { ...atual, [campo]: valor };
-      // Se trocar o tipo e a categoria escolhida não for desse tipo, limpa a categoria
       if (campo === 'tipo' && atual.categoryId) {
         const cat = categorias.find((c) => c.id === atual.categoryId);
         if (valor && cat && cat.tipo !== valor) novo.categoryId = '';
@@ -208,42 +197,42 @@ function Transacoes() {
   const ultimaPagina = totalPaginas === 0 || pagina >= totalPaginas - 1;
 
   return (
-    <div className="d-flex text-white min-vh-100" style={{ backgroundColor: '#1a1f36' }}>
+    <div className="dashboard-layout d-flex text-white min-vh-100">
 
-      <aside className="p-3 border-end border-secondary d-flex flex-column" style={{ width: '240px', backgroundColor: '#141824' }}>
+      <aside className="p-3 border-end border-secondary d-flex flex-column" style={{ width: '20%', backgroundColor: 'var(--secondary-color)' }}>
         <h3 className="text-primary font-weight-bold mb-4">Mercúrio</h3>
         <nav className="nav flex-column gap-2">
-          <button className="btn btn-outline-light text-start w-100" onClick={() => navigate('/dashboard')}>Dashboard</button>
+          <button className="btn btn-secondary text-start w-100" onClick={() => navigate('/dashboard')}>Dashboard</button>
           <button className="btn btn-primary text-start w-100">Transações</button>
-          <button className="btn btn-outline-light text-start w-100" onClick={() => navigate('/relatorios')}>Relatórios</button>
-          <button className="btn btn-outline-light text-start w-100" onClick={() => navigate('/categorias')}>Categorias</button>
-          <button className="btn btn-outline-light text-start w-100" onClick={() => navigate('/carteiras')}>Carteiras</button>
-          <button className="btn btn-outline-light text-start w-100">Perfil</button>
+          <button className="btn btn-secondary text-start w-100" onClick={() => navigate('/relatorios')}>Relatórios</button>
+          <button className="btn btn-secondary text-start w-100" onClick={() => navigate('/categorias')}>Categorias</button>
+          <button className="btn btn-secondary text-start w-100" onClick={() => navigate('/carteiras')}>Carteiras</button>
+          <button className="btn btn-secondary text-start w-100">Perfil</button>
         </nav>
       </aside>
 
       <main className="flex-grow-1 d-flex flex-column">
 
-        <header className="p-3 border-bottom border-secondary d-flex justify-content-between align-items-center" style={{ backgroundColor: '#141824' }}>
+        <header className="p-3 border-secondary d-flex justify-content-between align-items-center" style={{ backgroundColor: 'transparent' }}>
           <h4 className="m-0">Transações</h4>
           <div className="d-flex align-items-center gap-3">
             <button className="btn btn-primary me-2" onClick={abrirNovaTransacao} disabled={!walletId}>
               + Nova Transação
             </button>
             <div className="d-flex align-items-center gap-2">
-              <div className="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold" style={{ width: '38px', height: '38px' }}>
+              <div className="rounded-circle text-white d-flex align-items-center justify-content-center fw-bold" style={{ width: '2.3rem', height: '2.3rem' }}>
                 {usuarioInicial}
               </div>
               <span>{usuarioNome}</span>
             </div>
-            <button className="btn btn-outline-danger btn-sm" onClick={handleLogout}>Sair</button>
+            <button className="btn btn-danger btn-sm" onClick={handleLogout}>Sair</button>
           </div>
         </header>
 
         <div className="p-4 flex-grow-1">
           {walletId && <AtividadeCarteira conectado={conectado} online={online} atividades={atividades} />}
 
-          <div className="card text-white p-3 border-0" style={{ backgroundColor: '#232943' }}>
+          <CardComponent variant="painel">
             <div className="d-flex justify-content-between align-items-center mb-3">
               <h5 className="m-0">Histórico de Transações</h5>
               {!carregando && totalElementos > 0 && (
@@ -251,11 +240,11 @@ function Transacoes() {
               )}
             </div>
 
-            <form className="row g-2 align-items-end mb-3" onSubmit={handleAplicarFiltros}>
+            <form className="row g-2 align-items-end mb-4" onSubmit={handleAplicarFiltros}>
               <div className="col-6 col-lg-2">
-                <label className="form-label small mb-1">Tipo</label>
+                <label className="form-label small mb-1 text-white-50">Tipo</label>
                 <select
-                  className="form-select form-select-sm"
+                  className="form-select form-select-sm filtro-glass"
                   value={filtros.tipo}
                   onChange={(e) => handleMudarFiltro('tipo', e.target.value)}
                 >
@@ -265,9 +254,9 @@ function Transacoes() {
                 </select>
               </div>
               <div className="col-6 col-lg-3">
-                <label className="form-label small mb-1">Categoria</label>
+                <label className="form-label small mb-1 text-white-50">Categoria</label>
                 <select
-                  className="form-select form-select-sm"
+                  className="form-select form-select-sm filtro-glass"
                   value={filtros.categoryId}
                   onChange={(e) => handleMudarFiltro('categoryId', e.target.value)}
                 >
@@ -278,19 +267,19 @@ function Transacoes() {
                 </select>
               </div>
               <div className="col-6 col-lg-2">
-                <label className="form-label small mb-1">De</label>
+                <label className="form-label small mb-1 text-white-50">De</label>
                 <input
                   type="date"
-                  className="form-control form-control-sm"
+                  className="form-control form-control-sm filtro-glass"
                   value={filtros.startDate}
                   onChange={(e) => handleMudarFiltro('startDate', e.target.value)}
                 />
               </div>
               <div className="col-6 col-lg-2">
-                <label className="form-label small mb-1">Até</label>
+                <label className="form-label small mb-1 text-white-50">Até</label>
                 <input
                   type="date"
-                  className="form-control form-control-sm"
+                  className="form-control form-control-sm filtro-glass"
                   value={filtros.endDate}
                   onChange={(e) => handleMudarFiltro('endDate', e.target.value)}
                 />
@@ -299,7 +288,7 @@ function Transacoes() {
                 <button type="submit" className="btn btn-primary btn-sm flex-grow-1">Filtrar</button>
                 <button
                   type="button"
-                  className="btn btn-outline-light btn-sm flex-grow-1"
+                  className="btn btn-secondary btn-sm flex-grow-1"
                   onClick={handleLimparFiltros}
                   disabled={!filtrosAtivos && !Object.values(filtros).some(Boolean)}
                 >
@@ -325,7 +314,7 @@ function Transacoes() {
             ) : (
               <>
                 <div className="table-responsive">
-                  <table className="table table-dark table-hover align-middle mb-0" style={{ '--bs-table-bg': 'transparent' }}>
+                  <table className="table table-hover align-middle mb-0 table-glass">
                     <thead>
                       <tr>
                         <th>Data</th>
@@ -354,14 +343,14 @@ function Transacoes() {
                             </td>
                             <td className="text-end">
                               <button
-                                className="btn btn-sm btn-outline-light me-2"
+                                className="btn btn-sm btn-primary me-2"
                                 onClick={() => abrirEdicao(t)}
                                 disabled={excluindoId === t.id}
                               >
                                 Editar
                               </button>
                               <button
-                                className="btn btn-sm btn-outline-danger"
+                                className="btn btn-sm btn-danger"
                                 onClick={() => handleExcluir(t)}
                                 disabled={excluindoId === t.id}
                               >
@@ -377,7 +366,7 @@ function Transacoes() {
 
                 <div className="d-flex justify-content-between align-items-center mt-3">
                   <button
-                    className="btn btn-outline-light btn-sm"
+                    className="btn btn-secondary btn-sm"
                     onClick={() => setPagina((p) => p - 1)}
                     disabled={primeiraPagina}
                   >
@@ -387,7 +376,7 @@ function Transacoes() {
                     Página {pagina + 1} de {Math.max(totalPaginas, 1)}
                   </small>
                   <button
-                    className="btn btn-outline-light btn-sm"
+                    className="btn btn-secondary btn-sm"
                     onClick={() => setPagina((p) => p + 1)}
                     disabled={ultimaPagina}
                   >
@@ -396,7 +385,7 @@ function Transacoes() {
                 </div>
               </>
             )}
-          </div>
+          </CardComponent>
         </div>
       </main>
 

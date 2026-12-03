@@ -1,36 +1,37 @@
 import axios from 'axios';
 
 export const api = axios.create({
-  baseURL: 'http://localhost:8080',
+  baseURL: process.env.REACT_APP_API_BASE_URL || 'http://localhost:8080',
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
+// Anexa o JWT. A identidade do usuário vem SOMENTE do token assinado pelo servidor
+// (o antigo cabeçalho X-Usuario-Id podia ser forjado por qualquer cliente e foi removido).
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('token');
-    const usuarioId = localStorage.getItem('usuarioId');
-
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
-    if (usuarioId) {
-      config.headers['X-Usuario-Id'] = usuarioId;
-    }
     return config;
   },
-  (error) => {
-    return Promise.reject(error);
-  }
+  (error) => Promise.reject(error)
 );
 
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response && error.response.status === 403) {
-      // Opcional: Redirecionar para o login se o acesso for negado/token expirado
-      console.warn('Acesso negado ou token inválido.');
+    const status = error.response?.status;
+    const url = error.config?.url || '';
+    const ehRotaPublica = url.startsWith('/auth/') || url.startsWith('/senha/');
+
+    // Token ausente/expirado/inválido: encerra a sessão local e volta para o login.
+    // (401 do próprio /auth/login significa "senha errada" e não deve redirecionar.)
+    if (status === 401 && !ehRotaPublica) {
+      localStorage.clear();
+      window.location.assign('/');
     }
     return Promise.reject(error);
   }

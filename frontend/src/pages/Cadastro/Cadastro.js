@@ -25,6 +25,11 @@ function Cadastro() {
       return;
     }
 
+    if (senha.length < 8) {
+      setErro('A senha deve ter no mínimo 8 caracteres.');
+      return;
+    }
+
     setCarregando(true);
 
     try {

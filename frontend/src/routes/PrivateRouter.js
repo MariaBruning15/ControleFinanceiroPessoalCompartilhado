@@ -1,7 +1,24 @@
 import { Navigate } from 'react-router-dom';
 
-export function PrivateRoute({ children }) {
-  const isAuthenticated = Boolean(localStorage.getItem('token')); 
+// Lê o "exp" do JWT só para evitar mostrar telas protegidas com token vencido.
+// IMPORTANTE: isto é conveniência de UX. A segurança real é a validação da assinatura no backend.
+function tokenVigente() {
+  const token = localStorage.getItem('token');
+  if (!token) return false;
 
-  return isAuthenticated ? children : <Navigate to="/" replace />;
+  try {
+    const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const { exp } = JSON.parse(atob(payload));
+    return typeof exp === 'number' && exp * 1000 > Date.now();
+  } catch (e) {
+    return false;
+  }
+}
+
+export function PrivateRoute({ children }) {
+  if (!tokenVigente()) {
+    localStorage.clear();
+    return <Navigate to="/" replace />;
+  }
+  return children;
 }

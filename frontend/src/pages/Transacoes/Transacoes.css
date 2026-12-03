@@ -1,0 +1,39 @@
+@import '../../index.css';
+@import '../Dashboard/Dashboard.css';
+
+/* Ajustes para a tabela dentro do Card de vidro fosco */
+.table-glass {
+  --bs-table-bg: transparent !important;
+  --bs-table-hover-bg: rgba(255, 255, 255, 0.08) !important;
+  color: #ffffff !important;
+}
+
+.table-glass th {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2) !important;
+  color: #e2e8f0;
+  font-weight: 600;
+}
+
+.table-glass td {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #ffffff;
+}
+
+/* Inputs e Selects translúcidos nos filtros */
+.filtro-glass {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  color: #ffffff !important;
+}
+
+.filtro-glass:focus {
+  background-color: rgba(255, 255, 255, 0.18) !important;
+  border-color: rgba(255, 255, 255, 0.5) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+.filtro-glass option {
+  background-color: var(--secondary-color);
+  color: #ffffff;
+}

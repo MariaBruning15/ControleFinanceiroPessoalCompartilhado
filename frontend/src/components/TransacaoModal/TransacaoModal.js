@@ -2,8 +2,6 @@ import { useState, useEffect } from 'react';
 import transacaoService from '../../services/TransacaoService';
 import categoriaService from '../../services/CategoriaService';
 
-// Data de hoje no fuso local (toISOString usa UTC e pode devolver o dia seguinte à noite,
-// o que o backend rejeita por ser uma data futura).
 function hojeLocal() {
   const agora = new Date();
   const mes = String(agora.getMonth() + 1).padStart(2, '0');
@@ -11,18 +9,7 @@ function hojeLocal() {
   return `${agora.getFullYear()}-${mes}-${dia}`;
 }
 
-/**
- * Modal de criação/edição de transação.
- *
- * Props:
- *  - walletId: id da carteira onde a transação será criada/editada
- *  - transacao: objeto da transação para editar; se omitido, o modal cria uma nova
- *  - onFechar: chamado ao cancelar/fechar ou depois de salvar
- *  - onSalvo: chamado depois que a transação foi salva com sucesso
- *
- * Renderize-o apenas enquanto estiver aberto ({aberto && <TransacaoModal ... />}),
- * assim os campos sempre iniciam com os valores certos.
- */
+
 function TransacaoModal({ walletId, transacao = null, onFechar, onSalvo }) {
   const editando = Boolean(transacao);
 
@@ -34,7 +21,6 @@ function TransacaoModal({ walletId, transacao = null, onFechar, onSalvo }) {
   const [categorias, setCategorias] = useState([]);
   const [salvando, setSalvando] = useState(false);
 
-  // Carrega as categorias do tipo selecionado (e ignora respostas atrasadas)
   useEffect(() => {
     let cancelado = false;
 
@@ -44,7 +30,6 @@ function TransacaoModal({ walletId, transacao = null, onFechar, onSalvo }) {
         if (cancelado) return;
         const lista = Array.isArray(resp?.data) ? resp.data : [];
         setCategorias(lista);
-        // Mantém a categoria escolhida só se ela existir na lista deste tipo
         setCategoriaId((atual) => (lista.some((c) => c.id === atual) ? atual : ''));
       } catch (erro) {
         if (cancelado) return;
@@ -70,7 +55,7 @@ function TransacaoModal({ walletId, transacao = null, onFechar, onSalvo }) {
     const payload = {
       descricao,
       valor: parseFloat(valor),
-      tipo, // 'RECEITA' ou 'DESPESA'
+      tipo, 
       data,
       categoriaId,
     };
@@ -101,15 +86,25 @@ function TransacaoModal({ walletId, transacao = null, onFechar, onSalvo }) {
   return (
     <div className="modal d-block" style={{ backgroundColor: 'rgba(0,0,0,0.7)' }}>
       <div className="modal-dialog modal-dialog-centered">
-        <div className="modal-content text-white" style={{ backgroundColor: '#232943' }}>
-          <div className="modal-header border-secondary">
+<div 
+  className="modal-content text-white" 
+  style={{ 
+    backgroundColor: 'rgba(39, 14, 101, 0.75)', 
+    backdropFilter: 'blur(16px)', 
+    WebkitBackdropFilter: 'blur(16px)', 
+    border: '1px solid rgba(255, 255, 255, 0.25)', 
+    borderRadius: '1.5rem',
+    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.4)'
+  }}
+>
+            <div className="modal-header border-secondary">
             <h5 className="modal-title">{editando ? 'Editar Transação' : 'Nova Transação'}</h5>
             <button type="button" className="btn-close btn-close-white" onClick={onFechar}></button>
           </div>
           <form onSubmit={handleSubmit}>
             <div className="modal-body">
               <div className="mb-3">
-                <label className="form-label">Descrição</label>
+                <label className="form-label text-white">Descrição</label>
                 <input
                   type="text"
                   className="form-control"
@@ -133,14 +128,14 @@ function TransacaoModal({ walletId, transacao = null, onFechar, onSalvo }) {
                 />
               </div>
               <div className="mb-3">
-                <label className="form-label">Tipo</label>
+                <label className="form-label text-white">Tipo</label>
                 <select className="form-select" value={tipo} onChange={(e) => setTipo(e.target.value)}>
                   <option value="RECEITA">Receita</option>
                   <option value="DESPESA">Despesa</option>
                 </select>
               </div>
               <div className="mb-3">
-                <label className="form-label">Categoria</label>
+                <label className="form-label text-white">Categoria</label>
                 <select
                   className="form-select"
                   value={categoriaId}
@@ -162,7 +157,7 @@ function TransacaoModal({ walletId, transacao = null, onFechar, onSalvo }) {
                 )}
               </div>
               <div className="mb-3">
-                <label className="form-label">Data</label>
+                <label className="form-label text-white">Data</label>
                 <input
                   type="date"
                   className="form-control"

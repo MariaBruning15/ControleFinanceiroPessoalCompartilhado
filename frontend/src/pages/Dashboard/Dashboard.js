@@ -277,7 +277,7 @@ function Dashboard() {
                           <li key={item.id || idx} className="list-group-item bg-transparent text-white d-flex justify-content-between border-secondary px-0">
                             <div>
                               <div className="fw-bold">{item.descricao}</div>
-                              <small className="text-muted">{item.data}</small>
+                              <small className="text-white-50">{item.data}</small>
                             </div>
                             <span className={item.tipo === 'RECEITA' ? 'text-success fw-bold' : 'text-danger fw-bold'}>
                               {item.tipo === 'RECEITA' ? '+' : '-'} R$ {item.valor?.toFixed(2)}

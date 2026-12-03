@@ -1,1 +1,12 @@
-**/backend/src/main/resources/application-secrets.properties
+.env
+.env.*
+!.env.example
+application-secrets.properties
+application-local.properties
+*.pem
+*.key
+
+# Build
+target/
+node_modules/
+build/
