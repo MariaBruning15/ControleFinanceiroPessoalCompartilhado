@@ -149,10 +149,10 @@ function Categorias() {
                 ) : categorias.length === 0 ? (
                   <p className="text-white-50 text-center py-4 mb-0">Nenhuma categoria cadastrada ainda.</p>
                 ) : (
-                  <div className="row">
+                  <div className="row g-4">
                     <div className="col-md-6">
                       <h6 className="text-success">Receitas</h6>
-                      <ul className="list-group list-group-flush mb-3">
+                      <ul className="list-group list-group-flush mb-0">
                         {categoriasReceita.length === 0 && (
                           <li className="list-group-item bg-transparent text-white-50 border-secondary px-0">Nenhuma</li>
                         )}
@@ -166,9 +166,9 @@ function Categorias() {
                         ))}
                       </ul>
                     </div>
-                    <div className="col-md-6">
+                    <div className="col-md-6 categorias-coluna-divisoria">
                       <h6 className="text-danger">Despesas</h6>
-                      <ul className="list-group list-group-flush mb-3">
+                      <ul className="list-group list-group-flush mb-0">
                         {categoriasDespesa.length === 0 && (
                           <li className="list-group-item bg-transparent text-white-50 border-secondary px-0">Nenhuma</li>
                         )}

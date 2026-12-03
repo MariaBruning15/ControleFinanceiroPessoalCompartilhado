@@ -1,0 +1,75 @@
+.modal-backdrop.show,
+.transacao-backdrop {
+  background-color: rgba(15, 10, 35, 0.65) !important;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.transacao-modal-content,
+.modal-content {
+  background: linear-gradient(
+    145deg,
+    rgba(59, 77, 142, 0.28),
+    rgba(39, 14, 101, 0.45)
+  ) !important;
+  backdrop-filter: blur(1.25rem) !important;
+  -webkit-backdrop-filter: blur(1.25rem) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-radius: 1rem !important;
+  color: #ffffff !important;
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+}
+
+.modal-header {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+.modal-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+.modal-header .btn-close {
+  filter: invert(1) grayscale(100%) brightness(200%);
+  opacity: 0.8;
+}
+
+.modal-header .btn-close:hover {
+  opacity: 1;
+}
+
+.transacao-modal-content .form-control,
+.transacao-modal-content .form-select,
+.modal-content .form-control,
+.modal-content .form-select {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  border-radius: 0.75rem !important;
+  color: #ffffff !important;
+}
+
+.transacao-modal-content .form-control::placeholder,
+.modal-content .form-control::placeholder {
+  color: rgba(255, 255, 255, 0.55) !important;
+}
+
+.transacao-modal-content .form-control:focus,
+.transacao-modal-content .form-select:focus,
+.modal-content .form-control:focus,
+.modal-content .form-select:focus {
+  background-color: rgba(255, 255, 255, 0.18) !important;
+  border-color: rgba(255, 255, 255, 0.5) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+.transacao-modal-content .form-select option,
+.modal-content .form-select option {
+  background-color: var(--secondary-color, #35296c);
+  color: #ffffff;
+}
+
+.modal-content input[type="date"] {
+  color-scheme: dark;
+}

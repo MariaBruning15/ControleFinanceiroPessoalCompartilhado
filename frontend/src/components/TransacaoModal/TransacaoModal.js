@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import transacaoService from '../../services/TransacaoService';
 import categoriaService from '../../services/CategoriaService';
+import './TransacaoModal.css';
 
 function hojeLocal() {
   const agora = new Date();

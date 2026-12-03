@@ -207,7 +207,7 @@ function Transacoes() {
           <button className="btn btn-secondary text-start w-100" onClick={() => navigate('/relatorios')}>Relatórios</button>
           <button className="btn btn-secondary text-start w-100" onClick={() => navigate('/categorias')}>Categorias</button>
           <button className="btn btn-secondary text-start w-100" onClick={() => navigate('/carteiras')}>Carteiras</button>
-          <button className="btn btn-secondary text-start w-100">Perfil</button>
+          <button className="btn btn-secondary text-start w-100" onClick={() => navigate('/perfil')}>Perfil</button>
         </nav>
       </aside>
 
@@ -317,12 +317,12 @@ function Transacoes() {
                   <table className="table table-hover align-middle mb-0 table-glass">
                     <thead>
                       <tr>
-                        <th>Data</th>
-                        <th>Descrição</th>
-                        <th>Categoria</th>
-                        <th>Tipo</th>
-                        <th className="text-end">Valor</th>
-                        <th className="text-end">Ações</th>
+                        <th className='text-white'>Data</th>
+                        <th className='text-white'>Descrição</th>
+                        <th className='text-white'>Categoria</th>
+                        <th className='text-white'>Tipo</th>
+                        <th className="text-end text-white">Valor</th>
+                        <th className="text-end text-white">Ações</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -330,9 +330,9 @@ function Transacoes() {
                         const receita = t.tipo === 'RECEITA';
                         return (
                           <tr key={t.id}>
-                            <td>{formatarData(t.data)}</td>
-                            <td>{t.descricao || '—'}</td>
-                            <td>{nomeCategoria(t)}</td>
+                            <td className='text-white'>{formatarData(t.data)}</td>
+                            <td className='text-white'>{t.descricao || '—'}</td>
+                            <td className='text-white'>{nomeCategoria(t)}</td>
                             <td>
                               <span className={`badge ${receita ? 'bg-success' : 'bg-danger'}`}>
                                 {receita ? 'Receita' : 'Despesa'}

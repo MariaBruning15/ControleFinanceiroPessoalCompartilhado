@@ -13,7 +13,6 @@
   border-radius: 4px;
 }
 
-/* Input de mês no estilo glassmorphism */
 .mes-input-glass {
   background-color: rgba(255, 255, 255, 0.1) !important;
   border: 1px solid rgba(255, 255, 255, 0.25) !important;
@@ -28,7 +27,6 @@
   box-shadow: none !important;
 }
 
-/* Card da análise do Gemini com vidro fosco e destaque ciano */
 .card-analise-ia.card-painel {
   background: linear-gradient(135deg, rgba(59, 77, 142, 0.22), rgba(39, 14, 101, 0.35)) !important;
   border: 1px solid rgba(13, 202, 240, 0.4) !important;
@@ -42,7 +40,6 @@
   overflow-wrap: anywhere;
 }
 
-/* Tabela transparente dentro do Card de vidro fosco */
 .table-glass {
   --bs-table-bg: transparent !important;
   --bs-table-hover-bg: rgba(255, 255, 255, 0.08) !important;
@@ -60,7 +57,6 @@
   color: #ffffff;
 }
 
-/* Impressão / salvar como PDF */
 @media print {
   .no-print,
   .dashboard-layout::before {
@@ -108,4 +104,21 @@
   .analise-ia-texto {
     color: #000 !important;
   }
+}
+
+.mes-input-glass,
+input[type="date"].mes-input-glass,
+input[type="month"].mes-input-glass,
+input[type="date"],
+input[type="month"] {
+  color-scheme: dark;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="month"]::-webkit-calendar-picker-indicator,
+.mes-input-glass::-webkit-calendar-picker-indicator {
+  filter: invert(1) brightness(100%) !important;
+  -webkit-filter: invert(1) brightness(100%) !important;
+  opacity: 0.9 !important;
+  cursor: pointer;
 }

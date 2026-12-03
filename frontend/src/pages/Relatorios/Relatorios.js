@@ -785,11 +785,11 @@ function Relatorios() {
                     <table className="table table-hover align-middle mb-0 table-glass">
                       <thead>
                         <tr>
-                          <th>Data</th>
-                          <th>Descrição</th>
-                          <th>Categoria</th>
-                          <th>Lançado por</th>
-                          <th className="text-end">
+                          <th className="col-2 text-white">Data</th>
+                          <th className="col-4 text-white">Descrição</th>
+                          <th className="col-3 text-white">Categoria</th>
+                          <th className="col-3 text-white">Lançado por</th>
+                          <th className="text-end text-white">
                             Valor
                           </th>
                         </tr>
@@ -801,13 +801,13 @@ function Relatorios() {
 
                           return (
                             <tr key={l.id}>
-                              <td>{formatarData(l.data)}</td>
+                              <td className="text-white">{formatarData(l.data)}</td>
 
-                              <td>{l.descricao || '—'}</td>
+                              <td className="text-white">{l.descricao || '—'}</td>
 
-                              <td>{l.categoria}</td>
+                              <td className="text-white">{l.categoria}</td>
 
-                              <td>{l.criadoPor || '—'}</td>
+                              <td className="text-white">{l.criadoPor || '—'}</td>
 
                               <td
                                 className={`text-end fw-bold ${

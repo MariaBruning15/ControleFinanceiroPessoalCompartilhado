@@ -29,29 +29,170 @@ html, body, #root {
   background: var(--bg);
 }
 
-.btn-primary {
-  /* Fundo translúcido padrão (vidro fosco) */
+
+
+.atividade-carteira {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(1rem) !important;
+  -webkit-backdrop-filter: blur(1rem) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-radius: 1rem !important;
+  color: #ffffff !important;
+}
+
+.atividade-carteira .text-muted,
+.atividade-carteira .text-white-50 {
+  color: rgba(255, 255, 255, 0.78) !important;
+}
+
+.btn-danger {
+  background-color: rgba(220, 53, 69, 0.14) !important;
+  backdrop-filter: blur(0.75rem) !important;
+  -webkit-backdrop-filter: blur(0.75rem) !important;
+  color: #ffffff !important;
+  border: 0.06rem solid rgba(255, 138, 138, 0.35) !important;
+  border-radius: 0.75rem !important;
+
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.1),
+    inset 0 0.06rem 0.06rem rgba(255, 255, 255, 0.25) !important;
+
+  transition: all 0.3s ease !important;
+}
+
+.btn-danger:hover,
+.btn-danger:focus {
+  background-color: rgba(220, 53, 69, 0.28) !important;
+  border-color: rgba(255, 138, 138, 0.6) !important;
+  color: #ffffff !important;
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.18),
+    inset 0 0.06rem 0.06rem rgba(255, 255, 255, 0.4) !important;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="month"]::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  opacity: 0.85;
+  cursor: pointer;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator:hover,
+input[type="month"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
+.btn-secondary {
   background-color: rgba(255, 255, 255, 0.08) !important;
   backdrop-filter: blur(0.75rem) !important;
   -webkit-backdrop-filter: blur(0.75rem) !important;
   color: #ffffff !important;
   border: 0.06rem solid rgba(255, 255, 255, 0.25) !important;
   border-radius: 0.75rem !important;
-  
-  box-shadow: 
-    0 4px 16px rgba(0, 0, 0, 0.1), 
+
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.1),
     inset 0 0.06rem 0.06rem rgba(255, 255, 255, 0.4) !important;
 
   transition: all 0.3s ease !important;
 }
 
-.btn-primary:hover, 
-.btn-primary:focus {
-  /* Fundo fica um pouco mais claro ao passar o mouse */
+.btn-secondary:hover,
+.btn-secondary:focus {
   background-color: rgba(255, 255, 255, 0.18) !important;
   border-color: rgba(255, 255, 255, 0.4) !important;
   color: #ffffff !important;
-  box-shadow: 
-    0 6px 20px rgba(0, 0, 0, 0.15), 
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.15),
     inset 0 0.06rem 0.06rem rgba(255, 255, 255, 0.6) !important;
 }
+
+.btn-primary {
+  background: linear-gradient(
+    135deg,
+    rgba(59, 77, 142, 0.75),
+    rgba(92, 118, 214, 0.45)
+  ) !important;
+  backdrop-filter: blur(0.75rem) !important;
+  -webkit-backdrop-filter: blur(0.75rem) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  border: 0.08rem solid rgba(158, 197, 254, 0.65) !important;
+  border-radius: 0.75rem !important;
+
+  box-shadow:
+    0 6px 22px rgba(59, 77, 142, 0.45),
+    inset 0 0.06rem 0.08rem rgba(255, 255, 255, 0.55) !important;
+
+  transition: all 0.25s ease !important;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+  background: linear-gradient(
+    135deg,
+    rgba(74, 97, 179, 0.9),
+    rgba(118, 144, 238, 0.6)
+  ) !important;
+  border-color: rgba(255, 255, 255, 0.85) !important;
+  color: #ffffff !important;
+  transform: translateY(-1px);
+  box-shadow:
+    0 8px 26px rgba(59, 77, 142, 0.6),
+    inset 0 0.06rem 0.08rem rgba(255, 255, 255, 0.75) !important;
+}
+
+select.form-select,
+select.campo-glass {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 0.85rem center !important;
+  background-size: 1rem 1rem !important;
+  padding-right: 2.35rem !important;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="month"]::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  opacity: 0.85;
+  cursor: pointer;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator:hover,
+input[type="month"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
+.text-primary {
+  color: var(--primary-color) !important;
+}
+
+badge {
+  backdrop-filter: blur(0.6rem) !important;
+  -webkit-backdrop-filter: blur(0.6rem) !important;
+  border: 0.06rem solid rgba(255, 255, 255, 0.25) !important;
+  border-radius: 0.65rem !important;
+  font-weight: 600 !important;
+  padding: 0.35rem 0.65rem !important;
+}
+
+.badge.bg-success {
+  background-color: rgba(46, 204, 113, 0.18) !important;
+  border-color: rgba(46, 204, 113, 0.45) !important;
+  color: #a8f5c6 !important;
+}
+
+.badge.bg-info {
+  background-color: rgba(59, 77, 142, 0.35) !important;
+  border-color: rgba(158, 197, 254, 0.45) !important;
+  color: #ffffff !important;
+}
+
+.badge.bg-secondary {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+  color: #e2e8f0 !important;
+}
+

@@ -23,10 +23,6 @@ function descreverAtividade(a, meuId) {
   return `${quem} ${acao} uma ${tipo} de ${formatarValor(a.valor)}${detalhe}`;
 }
 
-/**
- * Indicador de atividade da carteira: status da conexão em tempo real,
- * quem está online agora e as últimas ações dos membros.
- */
 function AtividadeCarteira({ conectado, online, atividades }) {
   const meuId = localStorage.getItem('usuarioId');
   const outros = online.filter((u) => u.usuarioId !== meuId);
@@ -43,7 +39,7 @@ function AtividadeCarteira({ conectado, online, atividades }) {
   }
 
   return (
-    <div className="card text-white p-3 border-0 mb-4" style={{ backgroundColor: '#232943' }}>
+    <div className="card card-painel atividade-carteira text-white p-3 border-0 mb-4">
       <div className="d-flex flex-wrap align-items-center gap-3">
         <div className="d-flex align-items-center gap-2">
           <span className={`atividade-ponto ${conectado ? 'ao-vivo' : ''}`}></span>
