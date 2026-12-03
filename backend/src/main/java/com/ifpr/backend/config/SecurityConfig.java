@@ -9,6 +9,7 @@ import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -47,7 +48,35 @@ import com.nimbusds.jose.jwk.source.ImmutableSecret;
 @EnableWebSecurity
 public class SecurityConfig {
 
+    /**
+     * Cadeia exclusiva da documentação (Swagger UI / OpenAPI).
+     * Fica separada porque o Swagger UI precisa carregar scripts e estilos próprios, o que a CSP
+     * restritiva da API ("default-src 'none'") bloquearia. As rotas de dados continuam protegidas
+     * pela cadeia principal abaixo. Em produção, considere desabilitar o Swagger ou protegê-lo.
+     */
     @Bean
+    @Order(1)
+    public SecurityFilterChain swaggerFilterChain(HttpSecurity http) throws Exception {
+        http
+            .securityMatcher("/swagger-ui.html", "/swagger-ui/**",
+                             "/v3/api-docs", "/v3/api-docs/**")
+            .csrf(csrf -> csrf.disable())
+            .cors(Customizer.withDefaults())
+            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .headers(h -> h
+                .contentTypeOptions(Customizer.withDefaults())
+                .frameOptions(f -> f.deny())
+                .contentSecurityPolicy(csp -> csp.policyDirectives(
+                    "default-src 'self'; img-src 'self' data:; "
+                  + "style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; "
+                  + "frame-ancestors 'none'")))
+            .authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
+
+        return http.build();
+    }
+
+    @Bean
+    @Order(2)
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
             // CSRF: a API é stateless e autentica por cabeçalho Authorization (Bearer), que o

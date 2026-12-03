@@ -8,10 +8,14 @@ export const api = axios.create({
 });
 
 
+const ROTAS_PUBLICAS = ['/auth/login', '/auth/register', '/senha/esqueci-senha', '/senha/redefinir'];
+
 api.interceptors.request.use(
   (config) => {
+    const url = config.url || '';
+    const ehPublica = ROTAS_PUBLICAS.some((r) => url.startsWith(r));
     const token = localStorage.getItem('token');
-    if (token) {
+    if (token && !ehPublica) {
       config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
