@@ -1,4 +1,4 @@
-import api from '../configs/axiosConfig';
+import { api } from '../configs/axiosConfig';
 
  class BaseService {
  constructor(endPoint) {
